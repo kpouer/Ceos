@@ -1,4 +1,4 @@
-use crate::ceos::buffer::buffer::{Buffer, DEFAULT_GROUP_SIZE};
+use crate::ceos::buffer::{Buffer, DEFAULT_GROUP_SIZE};
 use crate::event::Event;
 use crate::event::Event::{BufferLoading, BufferLoadingStarted};
 use flate2::bufread::GzDecoder;
@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 use tools::misc_tool::{gzip_uncompressed_size_fast, is_gzip};
 
 #[derive(Debug)]
-pub(crate) struct BufferLoader {
+pub struct BufferLoader {
     buffer: Buffer,
     sender: Sender<Event>,
 }

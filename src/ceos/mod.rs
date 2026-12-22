@@ -1,3 +1,4 @@
+use crate::ceos::buffer::Buffer;
 use crate::ceos::buffer::buffer_loader::BufferLoader;
 use crate::ceos::command::direct::goto::Goto;
 use crate::ceos::command::save_action::SaveAction;
@@ -20,7 +21,6 @@ use crate::event::Event;
 use crate::event::Event::{BufferClosed, BufferLoaded, GotoLine};
 use crate::progress_operation::ProgressOperation;
 use Event::NewFont;
-use buffer::buffer::Buffer;
 use eframe::Frame;
 use egui::{Context, Key, Ui, Visuals, Widget};
 use gui::textpane::textareaproperties::TextAreaProperties;

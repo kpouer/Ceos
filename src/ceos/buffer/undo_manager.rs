@@ -1,4 +1,4 @@
-use crate::ceos::buffer::buffer::Buffer;
+use crate::ceos::buffer::Buffer;
 use crate::ceos::buffer::undo_manager::insert::Insert;
 use crate::ceos::buffer::undo_manager::remove::Remove;
 use buffer_core::caret_state::CaretState;

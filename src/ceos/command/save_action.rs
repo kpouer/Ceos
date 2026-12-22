@@ -1,4 +1,4 @@
-use crate::ceos::buffer::buffer::Buffer;
+use crate::ceos::buffer::Buffer;
 use crate::ceos::command::Action;
 use crate::event::Event;
 use flate2::Compression;

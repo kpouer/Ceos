@@ -1,4 +1,4 @@
-use crate::ceos::buffer::buffer::Buffer;
+use crate::ceos::buffer::Buffer;
 use buffer_core::caret_state::CaretState;
 use buffer_core::text_range::TextRange;
 

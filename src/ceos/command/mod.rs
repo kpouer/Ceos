@@ -1,7 +1,6 @@
-use std::fmt::{Debug, Display};
-
-use crate::ceos::buffer::buffer::Buffer;
+use crate::ceos::buffer::Buffer;
 use crate::ceos::gui::textpane::renderer::Renderer;
+use std::fmt::{Debug, Display};
 
 pub(crate) mod direct;
 pub(crate) mod filter;

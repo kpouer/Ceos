@@ -1,7 +1,7 @@
 use std::cmp;
 use std::fmt::Display;
 
-use crate::ceos::buffer::buffer::Buffer;
+use crate::ceos::buffer::Buffer;
 use crate::ceos::command::{Action, Command};
 use crate::ceos::gui::textpane::renderer::Renderer;
 use crate::ceos::gui::textpane::textareaproperties::TextAreaProperties;

@@ -1,4 +1,4 @@
-use crate::ceos::buffer::buffer::Buffer;
+use crate::ceos::buffer::Buffer;
 use crate::ceos::command::filter::columnfilter::ColumnFilter;
 use crate::ceos::command::filter::linedrop::LineDrop;
 use crate::ceos::command::filter::linefilter::LineFilter;

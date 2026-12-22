@@ -1,4 +1,4 @@
-use crate::ceos::buffer::buffer::Buffer;
+use crate::ceos::buffer::Buffer;
 use crate::ceos::gui::textpane::caret_position::CaretPosition;
 use crate::ceos::gui::textpane::textareaproperties::TextAreaProperties;
 use buffer_core::position::Position;

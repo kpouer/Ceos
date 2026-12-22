@@ -1,3 +1,6 @@
+pub(crate) mod buffer_loader;
+mod undo_manager;
+
 use crate::ceos::buffer::undo_manager::insert::Insert;
 use crate::ceos::buffer::undo_manager::remove::Remove;
 use crate::ceos::buffer::undo_manager::{UndoManager, UndoOperation};
@@ -67,7 +70,7 @@ Aliquam convallis sollicitudin purus. Praesent aliquam, enim at fermentum mollis
     }
 
     #[inline]
-    pub(super) fn new_with_group_size(sender: Sender<Event>, group_size: usize) -> Self {
+    pub(in crate::ceos) fn new_with_group_size(sender: Sender<Event>, group_size: usize) -> Self {
         Self {
             path: None,
             content: vec![LineGroup::new(0, group_size)],
@@ -124,7 +127,7 @@ Aliquam convallis sollicitudin purus. Praesent aliquam, enim at fermentum mollis
 
     /// Push a new line at the end of the buffer.
     /// It is called when creating a new buffer
-    pub(super) fn push_line(&mut self, line: impl Into<Line>) {
+    pub(in crate::ceos) fn push_line(&mut self, line: impl Into<Line>) {
         let line = line.into();
         let last_group = self.content.last_mut().expect("buffer is empty");
 
