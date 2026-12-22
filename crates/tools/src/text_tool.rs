@@ -59,11 +59,7 @@ impl<'a> TextTool<'a> {
             .get(end..)
             .and_then(|s| s.chars().next())
             .unwrap_or(' ');
-        if !Self::is_word_separator(&after) {
-            return false;
-        }
-
-        true
+        Self::is_word_separator(&after)
     }
 
     pub fn char_to_byte_idx(&self, char_idx: usize) -> usize {
