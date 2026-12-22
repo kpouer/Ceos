@@ -58,6 +58,11 @@ impl HighlightManager {
     }
 
     #[inline]
+    pub const fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+
+    #[inline]
     pub fn iter(&self) -> Iter<'_, Highlight> {
         self.highlights.iter()
     }
