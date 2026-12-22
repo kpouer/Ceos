@@ -1,3 +1,8 @@
+//! A group of lines with optional LZ4 compression.
+//!
+//! Metadata remains available while the line contents are compressed, allowing
+//! callers to query the group without decompressing it.
+
 use crate::line::Line;
 use log::{debug, error, warn};
 use std::borrow::Cow;
@@ -14,7 +19,7 @@ pub struct LineGroup {
     compressed: Option<Vec<u8>>,
     // number of lines stored in this group (stable even when compressed)
     line_count: usize,
-    // total UTF-8 text length of the group with one '\n' separator between lines
+    /// total UTF-8 text length of the group with one '\n' separator between lines
     length: u64,
     max_line_length: usize,
     /// Global index (0-based) of the first line contained in this group
@@ -23,6 +28,7 @@ pub struct LineGroup {
 }
 
 impl LineGroup {
+    /// Creates an empty group whose first line has the given global index.
     pub fn new(first_line: usize, group_size: usize) -> Self {
         Self {
             lines: Some(Vec::with_capacity(group_size)),
@@ -35,7 +41,9 @@ impl LineGroup {
         }
     }
 
-    /// Free memory occupied by the lines.
+    /// Drops the decompressed lines while keeping the compressed representation.
+    ///
+    /// Empty groups can be freed without compressed data.
     pub fn free(&mut self) {
         if self.compressed.is_none() {
             error!("free called on a decompressed group");
@@ -49,6 +57,7 @@ impl LineGroup {
         );
     }
 
+    /// Compresses a non-empty group if it is not already compressed.
     pub fn eventually_compress(&mut self) {
         if self.line_count == 0 {
             debug!("eventually_compress called on empty group");
@@ -61,6 +70,9 @@ impl LineGroup {
         }
     }
 
+    /// Serializes the decompressed lines into the compressed representation.
+    ///
+    /// The decompressed lines are retained until `free` releases them.
     fn compress(&mut self) {
         debug_assert!(self.lines.is_some());
         let Some(lines) = &self.lines else {
@@ -94,6 +106,7 @@ impl LineGroup {
         }
     }
 
+    /// Decompresses the group if its contents are not already available.
     pub fn eventually_decompress(&mut self) {
         if self.lines.is_some() {
             debug!("eventually_decompress called on a decompressed group");
@@ -163,6 +176,9 @@ impl LineGroup {
         }
     }
 
+    /// Adds a line and updates the group's metadata.
+    ///
+    /// The compressed representation is invalidated by this modification.
     pub fn push(&mut self, line: Line) {
         let line_length = line.len();
 
@@ -176,6 +192,10 @@ impl LineGroup {
         self.compressed = None;
     }
 
+    /// Returns one line by its index within the group.
+    ///
+    /// The content is borrowed when decompressed and owned after a temporary
+    /// decompression otherwise.
     pub fn line(&self, line_number_within_group: usize) -> Cow<'_, str> {
         debug!("line({line_number_within_group})");
         if let Some(lines) = &self.lines {
@@ -188,6 +208,7 @@ impl LineGroup {
         }
     }
 
+    /// Returns all lines, decompressing them first when necessary.
     pub fn lines(&self) -> Cow<'_, [Line]> {
         if let Some(lines) = &self.lines {
             return Cow::Borrowed(lines);
@@ -195,30 +216,37 @@ impl LineGroup {
         Cow::Owned(self.decompress_lines())
     }
 
+    /// Returns the number of lines, including when contents are compressed.
     pub const fn line_count(&self) -> usize {
         self.line_count
     }
 
+    /// Returns the buffered text length, including newline accounting.
     pub const fn len(&self) -> u64 {
         self.length
     }
 
+    /// Returns whether the group has reached its configured capacity.
     pub const fn is_full(&self) -> bool {
         self.line_count >= self.group_size
     }
 
+    /// Returns whether the group contains no lines.
     pub const fn is_empty(&self) -> bool {
         self.line_count == 0
     }
 
+    /// Returns the maximum line length known for this group.
     pub const fn max_line_length(&self) -> usize {
         self.max_line_length
     }
 
+    /// Returns the global index of the group's first line.
     pub const fn first_line(&self) -> usize {
         self.first_line
     }
 
+    /// Sets the global index of the group's first line.
     pub const fn set_first_line(&mut self, value: usize) {
         self.first_line = value;
     }
@@ -228,10 +256,12 @@ impl LineGroup {
         self.compressed.is_some()
     }
 
+    /// Returns true if the decompressed lines are currently held in memory.
     pub const fn is_decompressed(&self) -> bool {
         self.lines.is_some()
     }
 
+    /// Returns the number of materialized lines, or zero when compressed.
     pub const fn decompressed_line_count(&self) -> usize {
         if let Some(lines) = &self.lines {
             lines.len()
@@ -252,17 +282,16 @@ impl LineGroup {
     ///   and modifies it.
     ///
     /// # Behavior
-    /// 1. If the internal line data (`self.lines`) is compressed, the method decompresses it and will recompress after.
+    /// 1. If the group is compressed, the method decompresses it and recompresses it afterwards.
     ///  2. The provided `filter` function is applied to each line
     ///  3. Updates the metadata of the object by calling `self.compute_metadata`.
-    ///  4. If the line data was initially decompressed for this operation, it is
-    ///     recompressed after the modifications, and any decompressed data is
-    ///     freed.
+    ///  4. If the group was compressed before this operation, it is recompressed
+    ///     afterwards, and the decompressed data is freed.
     pub fn filter_lines_mut(&mut self, filter: impl FnMut(&mut Line)) {
         let should_decompress = self.lines.is_none();
         if should_decompress {
             self.decompress();
-            // free compresed data as we will modify the line array
+            // Free compressed data as we will modify the line array.
             self.compressed = None;
         }
         debug_assert!(self.lines.is_some());
@@ -279,6 +308,9 @@ impl LineGroup {
         }
     }
 
+    /// Applies a function to one line and returns the function's result.
+    ///
+    /// A temporarily decompressed group is compressed again afterwards.
     pub fn filter_line_mut<R>(
         &mut self,
         line_number: usize,
@@ -287,7 +319,7 @@ impl LineGroup {
         let should_decompress = self.lines.is_none();
         if should_decompress {
             self.decompress();
-            // free compresed data as we will modify the line array
+            // Free compressed data as we will modify the line array.
             self.compressed = None;
         }
         debug_assert!(self.lines.is_some());
@@ -310,6 +342,7 @@ impl LineGroup {
         ret
     }
 
+    /// Recomputes line count and size metadata from the decompressed lines.
     pub(crate) fn compute_metadata(&mut self) {
         debug_assert!(self.is_decompressed());
         if let Some(lines) = &self.lines {
@@ -323,6 +356,9 @@ impl LineGroup {
         }
     }
 
+    /// Retains only the lines for which the predicate returns true.
+    ///
+    /// The original compression state is restored after the operation.
     pub fn retain<F: FnMut(&Line) -> bool>(&mut self, f: F) {
         let compressed = self.is_compressed();
         if compressed {
@@ -342,6 +378,9 @@ impl LineGroup {
         }
     }
 
+    /// Removes and returns the lines in the given range.
+    ///
+    /// Returns `None` if the decompressed line storage is unavailable.
     pub fn drain_lines<R>(&mut self, range: R) -> Option<Vec<Line>>
     where
         R: RangeBounds<usize>,
@@ -366,6 +405,9 @@ impl LineGroup {
         Some(removed_lines)
     }
 
+    /// Inserts a line at the given index within the group.
+    ///
+    /// The original compression state is restored after the operation.
     pub fn insert_line<T: Into<Line>>(&mut self, line_number: usize, line: T) {
         let compressed = self.is_compressed();
         if compressed {
@@ -381,6 +423,7 @@ impl LineGroup {
         }
     }
 
+    /// Estimates the memory used by the line storage and compressed data.
     pub fn mem(&self) -> usize {
         let vec_overhead = std::mem::size_of::<Vec<Line>>();
         if let Some(lines) = &self.lines {
@@ -392,6 +435,7 @@ impl LineGroup {
         }
     }
 
+    /// Returns the compressed byte length, or zero if there is no compressed data.
     pub fn compressed_size(&self) -> usize {
         self.compressed.as_ref().map_or(0, Vec::len)
     }
