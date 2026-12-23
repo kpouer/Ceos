@@ -88,9 +88,9 @@ mod tests {
 
         let mut content = String::new();
         File::open(log_file)
-            .unwrap()
+            .expect("Could not open log file")
             .read_to_string(&mut content)
-            .unwrap();
+            .expect("Could not read log file");
         assert!(content.contains("test message"));
 
         let _ = fs::remove_file(log_file);

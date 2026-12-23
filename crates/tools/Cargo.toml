@@ -8,3 +8,6 @@ log = {workspace = true, features = ["std"]}
 
 [dev-dependencies]
 rstest = { workspace = true }
+
+[lints]
+workspace = true

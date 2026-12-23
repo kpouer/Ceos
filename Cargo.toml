@@ -45,7 +45,10 @@ harness = false
 name = "search_init_bench"
 harness = false
 
-[lints.clippy]
+[lints]
+workspace = true
+
+[workspace.lints.clippy]
 unwrap_used = "deny"
 #expect_used = "deny"
 

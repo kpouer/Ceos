@@ -7,3 +7,6 @@ edition = "2024"
 memchr = "2.8"
 regex = "1.12"
 tools = { path = "../tools" }
+
+[lints]
+workspace = true

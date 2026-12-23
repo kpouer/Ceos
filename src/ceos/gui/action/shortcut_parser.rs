@@ -161,19 +161,19 @@ mod tests {
 
     #[test]
     fn test_parse_simple() {
-        let s = parse_shortcut("S").unwrap();
+        let s = parse_shortcut("S").expect("Could not parse shortcut");
         assert_eq!(s, SimpleShortcut::new(Modifiers::NONE, Key::S));
     }
 
     #[test]
     fn test_parse_ctrl_s() {
-        let s = parse_shortcut("Ctrl+S").unwrap();
+        let s = parse_shortcut("Ctrl+S").expect("Could not parse shortcut");
         assert_eq!(s, SimpleShortcut::new(Modifiers::CTRL, Key::S));
     }
 
     #[test]
     fn test_parse_complex() {
-        let s = parse_shortcut("Ctrl+Shift+F7").unwrap();
+        let s = parse_shortcut("Ctrl+Shift+F7").expect("Could not parse shortcut");
         assert_eq!(
             s,
             SimpleShortcut::new(Modifiers::CTRL | Modifiers::SHIFT, Key::F7)
@@ -182,7 +182,7 @@ mod tests {
 
     #[test]
     fn test_parse_lowercase() {
-        let s = parse_shortcut("ctrl+shift+f7").unwrap();
+        let s = parse_shortcut("ctrl+shift+f7").expect("Could not parse shortcut");
         assert_eq!(
             s,
             SimpleShortcut::new(Modifiers::CTRL | Modifiers::SHIFT, Key::F7)
@@ -191,7 +191,7 @@ mod tests {
 
     #[test]
     fn test_parse_spaces() {
-        let s = parse_shortcut("Ctrl + Shift + F7").unwrap();
+        let s = parse_shortcut("Ctrl + Shift + F7").expect("Could not parse shortcut");
         assert_eq!(
             s,
             SimpleShortcut::new(Modifiers::CTRL | Modifiers::SHIFT, Key::F7)
@@ -200,7 +200,7 @@ mod tests {
 
     #[test]
     fn test_parse_cmd() {
-        let s = parse_shortcut("Cmd+Z").unwrap();
+        let s = parse_shortcut("Cmd+Z").expect("Could not parse shortcut");
         assert_eq!(s, SimpleShortcut::new(Modifiers::COMMAND, Key::Z));
     }
 }

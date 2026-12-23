@@ -25,7 +25,7 @@ mod tests {
         let pattern = "world";
         let search_text = text.to_string();
 
-        let byte_index = search_text.find(pattern).unwrap();
+        let byte_index = search_text.find(pattern).expect("could not find pattern");
         let char_index = search_text[..byte_index].chars().count();
         let char_count = pattern.chars().count();
 
