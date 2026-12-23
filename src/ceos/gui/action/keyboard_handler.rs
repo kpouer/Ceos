@@ -132,6 +132,10 @@ impl KeyboardHandler {
             Action::Replace,
         );
         shortcuts.insert(
+            SimpleShortcut::new(Modifiers::CTRL, Key::A),
+            Action::SelectAll,
+        );
+        shortcuts.insert(
             SimpleShortcut::new(Modifiers::COMMAND, Key::Z),
             Action::Undo,
         );

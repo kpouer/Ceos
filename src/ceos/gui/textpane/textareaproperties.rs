@@ -80,6 +80,20 @@ impl TextAreaProperties {
         self.selection = Some(selection);
     }
 
+    pub(crate) fn select_all(&mut self) {
+        info!("select_all");
+        if self.buffer.len() == 0 {
+            return;
+        }
+        self.selection = Some(Selection::new(
+            Position::ZERO,
+            Position::new(
+                self.buffer.line_count() - 1,
+                self.buffer.line_text(self.buffer.line_count() - 1).len(),
+            ),
+        ));
+    }
+
     #[inline]
     pub(crate) fn clear_selection(&mut self) {
         info!("clear_selection");
@@ -490,6 +504,7 @@ mod tests {
     fn create_test_textarea(text: &str) -> TextAreaProperties {
         let (sender, _receiver) = mpsc::channel();
         let mut textarea = TextAreaProperties::new(sender);
+        textarea.select_all();
         textarea.replace_selection(text);
         textarea
     }

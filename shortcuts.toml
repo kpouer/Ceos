@@ -16,6 +16,8 @@
 "Cmd+Shift+F7" = "InsertHighlight"
 "Ctrl+S" = "Save"
 "Cmd+S" = "Save"
+"Ctrl+A" = "SelectAll"
+"Cmd+A" = "SelectAll"
 "Ctrl+Z" = "Undo"
 "Cmd+Z" = "Undo"
 "Ctrl+Shift+Z" = "Redo"

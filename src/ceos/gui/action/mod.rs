@@ -24,6 +24,7 @@ pub(crate) enum Action {
     Backspace,
     Delete,
     Search,
+    SelectAll,
     Replace,
     Undo,
     Redo,
@@ -57,6 +58,7 @@ impl Serialize for Action {
             Action::Backspace => "Backspace",
             Action::Delete => "Delete",
             Action::Search => "Search",
+            Action::SelectAll => "SelectAll",
             Action::Replace => "Replace",
             Action::Undo => "Undo",
             Action::Redo => "Redo",
@@ -94,6 +96,7 @@ impl<'de> Deserialize<'de> for Action {
             "Backspace" => Ok(Action::Backspace),
             "Delete" => Ok(Action::Delete),
             "Search" => Ok(Action::Search),
+            "SelectAll" => Ok(Action::SelectAll),
             "Replace" => Ok(Action::Replace),
             "Undo" => Ok(Action::Undo),
             "Redo" => Ok(Action::Redo),
@@ -129,6 +132,7 @@ impl Action {
                 context.textarea_properties.go_to_end_of_buffer(*select)
             }
             Action::Save => info!("Save action triggered"),
+            Action::SelectAll => context.textarea_properties.select_all(),
             Action::Undo => context.textarea_properties.undo(),
             Action::Redo => context.textarea_properties.redo(),
             Action::Search => {
