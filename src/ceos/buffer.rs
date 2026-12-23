@@ -15,7 +15,7 @@ use buffer_core::text_range::TextRange;
 use log::{debug, error, info, warn};
 use rayon::prelude::*;
 use std::borrow::Cow;
-use std::ops::{Bound, Index, RangeBounds};
+use std::ops::{Add, Bound, Index, RangeBounds};
 use std::path::PathBuf;
 use std::sync::mpsc::Sender;
 use tools::misc_tool::RangeTools;
@@ -321,7 +321,7 @@ Aliquam convallis sollicitudin purus. Praesent aliquam, enim at fermentum mollis
         // Convert RangeBounds to concrete start..end
         let (start_line, end_line) = self.normalize_range(range);
         if start_line >= end_line {
-            let (new_length, _) = self.compute_metadata();
+            let LengthAndLineCount(new_length, _) = self.compute_metadata();
             return new_length;
         }
 
@@ -364,7 +364,7 @@ Aliquam convallis sollicitudin purus. Praesent aliquam, enim at fermentum mollis
             self.content.remove(start_group_index);
         }
 
-        let (new_length, _) = self.compute_metadata();
+        let LengthAndLineCount(new_length, _) = self.compute_metadata();
         self.recompute_first_lines();
         self.dirty = true;
         new_length
@@ -397,7 +397,7 @@ Aliquam convallis sollicitudin purus. Praesent aliquam, enim at fermentum mollis
                 .send(Event::OperationIncrement(ProgressOperation::Filtering, 1));
             line_group.filter_lines_mut(filter.clone());
         });
-        let (new_length, _) = self.compute_metadata();
+        let LengthAndLineCount(new_length, _) = self.compute_metadata();
         self.dirty = true;
         let _ = self
             .sender
@@ -421,7 +421,7 @@ Aliquam convallis sollicitudin purus. Praesent aliquam, enim at fermentum mollis
         });
         // remove empty groups
         self.content.retain(|g| !g.is_empty());
-        let (new_length, _) = self.compute_metadata();
+        let LengthAndLineCount(new_length, _) = self.compute_metadata();
         self.recompute_first_lines();
         self.dirty = true;
         let _ = self
@@ -653,16 +653,16 @@ Aliquam convallis sollicitudin purus. Praesent aliquam, enim at fermentum mollis
             .sum()
     }
 
-    fn compute_metadata(&mut self) -> (u64, usize) {
-        let (length, line_count) = self
+    fn compute_metadata(&mut self) -> LengthAndLineCount {
+        let result = self
             .content
             .iter()
-            .map(|line_group| (line_group.len(), line_group.line_count()))
-            .reduce(|(l1, lc1), (l2, lc2)| (l1 + l2, lc1 + lc2))
-            .unwrap_or((0, 0));
-        self.length = length;
-        self.line_count = line_count;
-        (self.length, self.line_count)
+            .map(LengthAndLineCount::new)
+            .reduce(|l1, l2| l1 + l2)
+            .unwrap_or_default();
+        self.length = result.0;
+        self.line_count = result.1;
+        result
     }
 
     pub(crate) fn mem(&self) -> usize {
@@ -746,6 +746,23 @@ Aliquam convallis sollicitudin purus. Praesent aliquam, enim at fermentum mollis
     pub(crate) fn new_test_buffer(str: &str, group_size: usize) -> Buffer {
         let (sender, _) = std::sync::mpsc::channel();
         Buffer::new_from_string(sender, str, group_size)
+    }
+}
+
+#[derive(Debug, Default)]
+struct LengthAndLineCount(u64, usize);
+
+impl LengthAndLineCount {
+    const fn new(line_group: &LineGroup) -> Self {
+        Self(line_group.len(), line_group.line_count())
+    }
+}
+
+impl Add<LengthAndLineCount> for LengthAndLineCount {
+    type Output = LengthAndLineCount;
+
+    fn add(self, rhs: LengthAndLineCount) -> Self::Output {
+        LengthAndLineCount(self.0 + rhs.0, self.1 + rhs.1)
     }
 }
 
